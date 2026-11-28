@@ -71,26 +71,32 @@ public final class GitHubUpdater {
         if (cfg.token() != null && !cfg.token().isBlank()) {
             b.header("Authorization", "Bearer " + cfg.token().trim());
         }
-        return http.sendAsync(b.build(), HttpResponse.BodyHandlers.ofString())
-                .thenApply(resp -> {
-                    if (resp.statusCode() == 404) {
-                        plugin.getLogger().info("上游暂无 release（" + cfg.owner() + "/" + cfg.repo() + "）");
-                        return Optional.<Release>empty();
-                    }
-                    if (resp.statusCode() != 200) {
-                        plugin.getLogger().warning("检查更新失败：HTTP " + resp.statusCode());
-                        return Optional.<Release>empty();
-                    }
-                    Release release = parse(resp.body());
-                    if (release != null) {
-                        lastKnown.set(release);
-                    }
-                    return Optional.ofNullable(release);
-                })
-                .exceptionally(ex -> {
-                    plugin.getLogger().warning("检查更新出错：" + rootCause(ex));
-                    return Optional.empty();
-                });
+        HttpRequest request = b.build();
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                HttpResponse<String> resp = Http.retrying(http, request, HttpResponse.BodyHandlers.ofString(),
+                        Http.RetryPolicy.defaults(), msg -> plugin.getLogger().info("[更新] " + msg));
+                if (resp.statusCode() == 404) {
+                    plugin.getLogger().info("上游暂无 release（" + cfg.owner() + "/" + cfg.repo() + "）");
+                    return Optional.<Release>empty();
+                }
+                if (resp.statusCode() != 200) {
+                    plugin.getLogger().warning("检查更新失败：HTTP " + resp.statusCode());
+                    return Optional.<Release>empty();
+                }
+                Release release = parse(resp.body());
+                if (release != null) {
+                    lastKnown.set(release);
+                }
+                return Optional.ofNullable(release);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return Optional.<Release>empty();
+            } catch (IOException e) {
+                plugin.getLogger().warning("检查更新出错：" + rootCause(e));
+                return Optional.empty();
+            }
+        });
     }
 
     private Release parse(String body) {
@@ -166,23 +172,31 @@ public final class GitHubUpdater {
                 .header("User-Agent", "PackShelf")
                 .GET()
                 .build();
-        return http.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray())
-                .thenApply(resp -> {
-                    if (resp.statusCode() != 200) {
-                        throw new IllegalStateException("下载失败：HTTP " + resp.statusCode());
-                    }
-                    try {
-                        Files.write(dest, resp.body(), StandardOpenOption.CREATE,
-                                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
-                        return dest;
-                    } catch (IOException e) {
-                        throw new IllegalStateException(e);
-                    }
-                })
-                .exceptionally(ex -> {
-                    plugin.getLogger().warning("下载 " + asset.name() + " 失败：" + rootCause(ex));
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                HttpResponse<byte[]> resp = Http.retrying(http, request,
+                        HttpResponse.BodyHandlers.ofByteArray(), Http.RetryPolicy.defaults(),
+                        msg -> plugin.getLogger().info("[更新] " + msg));
+                if (resp.statusCode() != 200) {
+                    plugin.getLogger().warning("下载 " + asset.name() + " 失败：HTTP " + resp.statusCode());
                     return null;
-                });
+                }
+                try {
+                    Files.write(dest, resp.body(), StandardOpenOption.CREATE,
+                            StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+                    return dest;
+                } catch (IOException e) {
+                    plugin.getLogger().warning("写入 " + dest + " 失败：" + rootCause(e));
+                    return null;
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            } catch (IOException e) {
+                plugin.getLogger().warning("下载 " + asset.name() + " 失败：" + rootCause(e));
+                return null;
+            }
+        });
     }
 
     /** 用已下载的 jar 替换当前插件文件（停服阶段尝试；Windows 运行中通常失败）。 */

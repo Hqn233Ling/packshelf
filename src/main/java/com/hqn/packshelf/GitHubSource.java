@@ -104,7 +104,7 @@ public final class GitHubSource {
                         throw new IOException("压缩包里没有文件");
                     }
                     Path packRoot = locatePackRoot(extracted, subPath);
-                    String rejected = installer.validatePackMeta(packRoot, cfg.remote().targetPackFormat());
+                    String rejected = PackInstaller.validatePackMeta(packRoot, cfg.remote().targetPackFormat());
                     if (rejected != null) {
                         throw new IOException("包不可用：" + rejected);
                     }
@@ -154,12 +154,13 @@ public final class GitHubSource {
             b.header("Authorization", "Bearer " + token.trim());
         }
         try {
-            HttpResponse<String> resp = http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> resp = Http.retrying(http, b.build(), HttpResponse.BodyHandlers.ofString(),
+                    Http.RetryPolicy.defaults(), msg -> plugin.getLogger().info("[HTTP] " + msg));
             if (resp.statusCode() == 404) {
                 throw new IOException("GitHub 上找不到该仓库或引用（404）");
             }
             if (resp.statusCode() == 403) {
-                throw new IOException("GitHub API 拒绝访问（403，多半是限流或需要 token）");
+                throw new IOException("GitHub API 拒绝访问（403）：token 无效/权限不足，或该仓库未授权给这个 token");
             }
             if (resp.statusCode() != 200) {
                 throw new IOException("GitHub API 返回 HTTP " + resp.statusCode());
@@ -181,7 +182,9 @@ public final class GitHubSource {
             b.header("Authorization", "Bearer " + token.trim());
         }
         try {
-            HttpResponse<InputStream> resp = http.send(b.build(), HttpResponse.BodyHandlers.ofInputStream());
+            HttpResponse<InputStream> resp = Http.retrying(http, b.build(),
+                    HttpResponse.BodyHandlers.ofInputStream(), Http.RetryPolicy.defaults(),
+                    msg -> plugin.getLogger().info("[HTTP] " + msg));
             if (resp.statusCode() >= 300 && resp.statusCode() < 400) {
                 String location = resp.headers().firstValue("location").orElse(null);
                 if (!followManual || location == null) {

@@ -38,6 +38,8 @@ https://github.com/<owner>/<repo>          ← 只接受仓库根链接
   → 按 pack.mcmeta 定位包根（深度 ≤3；多候选取 --path，否则报错列出候选）
   → 校验格式范围（min_format/max_format 或 pack_format vs remote.target-pack-format=121）
   → 白名单重打包：只留 pack.mcmeta + data/**（丢弃 doc/ tools/ .github/ 等）
+  → 失败自动重试：网络异常 / 5xx 最多 3 次（500ms→1s 退避 + 抖动，读 Retry-After）
+  → 限流不重试（429，或 403 且配额为 0）：直接报「多久后重置 + 建议配 remote.token」
   → 内容哈希 + 「需重启」判定 → state=pending
 ```
 
