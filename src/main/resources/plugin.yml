@@ -15,6 +15,7 @@ commands:
       /packshelf pack enable <id>
       /packshelf pack disable <id>
       /packshelf pack remove <id>
+      /packshelf audit [n]
       /packshelf update [check|apply]
     aliases: [ps]
     permission: packshelf.admin

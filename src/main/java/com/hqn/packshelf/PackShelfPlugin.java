@@ -31,6 +31,7 @@ public final class PackShelfPlugin extends JavaPlugin {
     private PackInstaller installer;
     private GitHubSource github;
     private GitHubUpdater updater;
+    private AuditLog audit;
     private BukkitTask autoCheckTask;
     private final AtomicReference<Path> stagedPluginJar = new AtomicReference<>();
 
@@ -43,6 +44,14 @@ public final class PackShelfPlugin extends JavaPlugin {
         }
         settings = PluginConfig.load(getConfig());
         installer = new PackInstaller(this, settings);
+        if (settings.audit().enabled()) {
+            audit = new AuditLog(installer.auditFile(), settings.audit().maxMegabytes() * 1024L * 1024L);
+            audit.record(new AuditLog.Entry("PLUGIN", "start", "-", getPluginMeta().getVersion(),
+                    "ok", "审计已启用"));
+            getLogger().info("审计日志：" + installer.auditFile());
+        } else {
+            getLogger().info("审计日志已关闭（audit.enabled=false）");
+        }
         github = new GitHubSource(this);
         updater = new GitHubUpdater(this);
 
@@ -61,6 +70,11 @@ public final class PackShelfPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (audit != null) {
+            audit.record(new AuditLog.Entry("PLUGIN", "stop", "-", "-", "ok", ""));
+            audit.close();
+            audit = null;
+        }
         if (autoCheckTask != null) {
             autoCheckTask.cancel();
             autoCheckTask = null;
@@ -75,6 +89,10 @@ public final class PackShelfPlugin extends JavaPlugin {
 
     public PluginConfig settings() {
         return settings;
+    }
+
+    public AuditLog audit() {
+        return audit;
     }
 
     public PackInstaller installer() {

@@ -102,6 +102,10 @@ public final class PackInstaller {
         return storageDir().resolve("update");
     }
 
+    public Path auditFile() {
+        return storageDir().resolve("audit.log");
+    }
+
     /** 存档根目录：向上找含 level.dat 的那一层（26.x 的世界目录会指向 dimensions 子目录）。 */
     public Path worldRoot(String configuredWorld) {
         String wanted = configuredWorld == null ? "auto" : configuredWorld.trim();

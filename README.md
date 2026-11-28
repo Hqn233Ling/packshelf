@@ -25,6 +25,7 @@ gradle build
 | `pack enable <id>` | 仅控制台 / RCON | 写入 `<存档>/datapacks/<id>`，按需启用 |
 | `pack disable <id>` | 仅控制台 / RCON | 停用：移出 datapacks（进 backup/），保留 cache/state，可再 enable |
 | `pack remove <id>` | 仅控制台 / RCON | 删除：世界目录 + cache + state + 历史备份，`list` 不再出现 |
+| `audit [n]` | 控制台 / RCON / 玩家 | 看最近 n 条操作审计（默认 20） |
 | `update [check\|apply]` | 仅控制台 / RCON | 插件自身更新 |
 
 「仅控制台 / RCON」按 **sender 类型**判定，不依赖权限节点：数据包等价于权限等级 2 的命令执行权。
@@ -54,6 +55,21 @@ https://github.com/<owner>/<repo>          ← 只接受仓库根链接
 | 需重启 | 包内出现 `data/*/dialog|enchantment|worldgen|dimension|dimension_type`（可配置） | 落盘 + 状态 `staged`，**不调 `/reload`**，明确要求重启 |
 | 可热载 | 以上目录都不存在 | 落盘 → `datapack enable` → `minecraft:reload`，状态 `enabled` |
 
+## 审计日志
+
+每次 fetch / enable / disable / remove 都记一行到 `data/audit.log`（制表符分隔，方便 grep）：
+
+```
+2026-11-28T17:40:12.345Z	CONSOLE	fetch	ht-test	4980fb1f2c9e	ok	需重启(dialog)
+2026-11-28T17:41:03.120Z	RCON	enable	ht-test	4980fb1f2c9e	staged	需重启(dialog)
+2026-11-28T17:42:11.004Z	RCON	remove	ht-test	-	removed	cache、state、1 份 backup 已删除
+```
+
+- 执行者：`CONSOLE` / `RCON` / `PLAYER:<名字>` / `PLUGIN`（启停）；
+- 写盘在独立线程，**不占主线程**；写入失败不影响安装流程；
+- 超过 `audit.max-megabytes` 轮转成 `audit.log.1`（只保留一份）；
+- `/packshelf audit 50` 直接在游戏/控制台里看最近 50 条。
+
 ## 目录布局
 
 ```
@@ -80,7 +96,8 @@ world/datapacks/<id>/         ← 实际生效的数据包
 | `remote.restart-registries` | 判定「需重启」的注册表目录名 |
 | `remote.token` | 私有仓库或高配额时需要；公开仓库留空 |
 | `update.*` | 插件自身更新（Releases），`mode: notify\|download\|swap` |
-| `config-version` | 配置结构版本（当前 `2`）。插件**不改写** config.yml（会丢注释），旧键/非法值只在启动日志里提示并临时忽略 |
+| `config-version` | 配置结构版本（当前 `3`）。插件**不改写** config.yml（会丢注释），旧键/非法值只在启动日志里提示并临时忽略 |
+| `audit.enabled` / `audit.max-megabytes` | 审计日志开关与轮转上限（默认 1 / 2 MB） |
 
 ## 测试
 

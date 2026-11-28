@@ -4,7 +4,7 @@
 # 改动世界的命令只接受控制台 / RCON。
 #
 # config-version 是配置结构版本，插件据此判断旧键迁移，不要删。
-config-version: 2
+config-version: 3
 
 # 数据包安装到哪个存档的 datapacks 下。
 # auto = 第一个世界所在存档；也可以填某个世界名。
@@ -27,6 +27,13 @@ remote:
     - dimension_type
   # 可选：GitHub token。只用于提升 API 配额与访问私有仓库；公开仓库留空
   token: ""
+
+# ── 审计日志 ──
+# 记录「谁、什么时候、对哪个包、做了什么、结果」，一行一条（制表符分隔），
+# 超过上限轮转成 audit.log.1（只保留一份）。
+audit:
+  enabled: true
+  max-megabytes: 2
 
 # ── 插件自身更新（GitHub Releases）──
 update:

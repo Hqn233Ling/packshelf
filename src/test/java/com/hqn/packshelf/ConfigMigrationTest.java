@@ -45,8 +45,7 @@ class ConfigMigrationTest {
 
     @Test
     void currentVersionHasNothingToSay() {
-        YamlConfiguration cfg = yaml("""
-                config-version: 2
+        YamlConfiguration cfg = yaml("config-version: " + ConfigMigration.CURRENT_VERSION + "\n" + """
                 world: auto
                 remote:
                   target-pack-format: 121
@@ -54,7 +53,7 @@ class ConfigMigrationTest {
                 """);
         ConfigMigration.Result r = ConfigMigration.migrate(cfg);
 
-        assertEquals(2, r.from());
+        assertEquals(ConfigMigration.CURRENT_VERSION, r.from());
         assertFalse(r.legacy());
         assertTrue(r.notes().isEmpty(), r.notes().toString());
     }
@@ -72,8 +71,7 @@ class ConfigMigrationTest {
 
     @Test
     void unknownTopLevelKeyIsReportedButKept() {
-        YamlConfiguration cfg = yaml("""
-                config-version: 2
+        YamlConfiguration cfg = yaml("config-version: " + ConfigMigration.CURRENT_VERSION + "\n" + """
                 remot:
                   target-pack-format: 121
                 """);
@@ -85,8 +83,7 @@ class ConfigMigrationTest {
 
     @Test
     void invalidNumbersFallBackToDefaults() {
-        YamlConfiguration cfg = yaml("""
-                config-version: 2
+        YamlConfiguration cfg = yaml("config-version: " + ConfigMigration.CURRENT_VERSION + "\n" + """
                 remote:
                   target-pack-format: 0
                   max-megabytes: -5
@@ -129,8 +126,7 @@ class ConfigMigrationTest {
 
     @Test
     void missingOptionalKeysProduceNoNoise() {
-        YamlConfiguration cfg = yaml("""
-                config-version: 2
+        YamlConfiguration cfg = yaml("config-version: " + ConfigMigration.CURRENT_VERSION + "\n" + """
                 """);
         ConfigMigration.Result r = ConfigMigration.migrate(cfg);
         assertEquals(List.of(), r.notes());

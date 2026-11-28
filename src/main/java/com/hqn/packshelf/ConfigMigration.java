@@ -15,15 +15,16 @@ import java.util.Set;
  * <p>版本历史：
  * <ul>
  *   <li>0（无 {@code config-version}）= 0.1.x，含 {@code bundled} 段（内置数据包，已移除）；</li>
- *   <li>2 = 当前，只有 {@code world} / {@code remote} / {@code update}。</li>
+ *   <li>2 = 只有 {@code world} / {@code remote} / {@code update}；</li>
+ *   <li>3 = 当前，新增可选的 {@code audit} 段（缺省启用）。</li>
  * </ul>
  */
 public final class ConfigMigration {
 
     /** 当前配置结构版本。 */
-    public static final int CURRENT_VERSION = 2;
+    public static final int CURRENT_VERSION = 3;
 
-    private static final Set<String> KNOWN_TOP_LEVEL = Set.of("config-version", "world", "remote", "update");
+    private static final Set<String> KNOWN_TOP_LEVEL = Set.of("config-version", "world", "remote", "update", "audit");
 
     private ConfigMigration() {
     }
