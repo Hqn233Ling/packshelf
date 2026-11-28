@@ -79,6 +79,15 @@ world/datapacks/<id>/         ← 实际生效的数据包
 | `remote.token` | 私有仓库或高配额时需要；公开仓库留空 |
 | `update.*` | 插件自身更新（Releases），`mode: notify\|download\|swap` |
 
+## 发布
+
+CI 在 `.github/workflows/build.yml`：push/PR 出构建产物，打 `v*` tag 自动发 Release（附 `packshelf-<ver>.jar`）。
+插件自身更新读的就是这个 Release（`update.owner` / `update.repo`）。
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
 ## 已知限制
 
 - 只接受 `https://github.com/<owner>/<repo>`；`/tree/…`、raw、gist 一律拒绝（子目录用 `--path`）。
