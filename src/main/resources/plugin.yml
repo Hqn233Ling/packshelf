@@ -1,0 +1,24 @@
+name: PackShelf
+version: '${version}'
+main: com.hqn.packshelf.PackShelfPlugin
+api-version: '26.3'
+authors: [Hqn]
+description: 数据包管理：从 GitHub 抓取数据包，下载与启用分离，仅控制台操作
+website: https://github.com/Hqn233Ling/packshelf
+commands:
+  packshelf:
+    description: 数据包状态、GitHub 抓取与启停
+    usage: |
+      /packshelf status
+      /packshelf pack list
+      /packshelf pack fetch <github-url> [--path <子目录>] [--ref <sha>]
+      /packshelf pack enable <id>
+      /packshelf pack disable <id>
+      /packshelf pack remove <id>
+      /packshelf update [check|apply]
+    aliases: [ps]
+    permission: packshelf.admin
+permissions:
+  packshelf.admin:
+    description: 允许执行 PackShelf 命令（仅控制台/RCON 实际可用）
+    default: op

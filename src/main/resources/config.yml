@@ -1,0 +1,37 @@
+# PackShelf 配置
+#
+# 本插件不内置数据包：所有数据包都通过 /packshelf pack fetch 从 GitHub 抓取，
+# 再由 /packshelf pack enable 第二步启用。所有改动世界的命令只接受控制台 / RCON。
+
+# 数据包安装到哪个存档的 datapacks 下。
+# auto = 第一个世界所在存档；也可以填某个世界名。
+world: auto
+
+# ── 从 GitHub 抓取 ──
+remote:
+  # 服务端数据包格式（26.3 = 121）。下载的包若声明范围不含它，直接拒绝
+  target-pack-format: 121
+  # 单个包解压后的体积与条目上限，防超大仓库
+  max-megabytes: 50
+  max-entries: 5000
+  # 这些注册表目录在 /reload 后不生效，必须完整重启服务端；
+  # 命中任意一个就把安装标记为「需重启」，不调用 /reload
+  restart-registries:
+    - dialog
+    - enchantment
+    - worldgen
+    - dimension
+    - dimension_type
+  # 可选：GitHub token。只用于提升 API 配额与访问私有仓库；公开仓库留空
+  token: ""
+
+# ── 插件自身更新（GitHub Releases）──
+update:
+  enabled: true
+  owner: Hqn233Ling
+  repo: packshelf
+  first-check-seconds: 30
+  interval-minutes: 360
+  # notify | download | swap
+  mode: download
+  token: ""
