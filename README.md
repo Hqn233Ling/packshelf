@@ -79,6 +79,18 @@ world/datapacks/<id>/         ← 实际生效的数据包
 | `remote.token` | 私有仓库或高配额时需要；公开仓库留空 |
 | `update.*` | 插件自身更新（Releases），`mode: notify\|download\|swap` |
 
+## 测试
+
+48 个 JUnit 5 测试，**全部是纯逻辑**（不启动服务端、不联网）：
+
+```powershell
+.\gradlew.bat test      # 或 build（build 会带上 test）
+```
+
+覆盖：仓库链接解析与 id 规范化、包根定位（深度上限 / 多候选 / `--path`）、zip 解压三重校验（zipslip / 体积 / 条目）、`pack.mcmeta` 格式范围、落盘白名单、内容哈希、存档根探测、需重启注册表扫描、状态文件 JSON 往返、版本比较（含 `v` 前缀与 `-rc1` 这类后缀）。
+
+CI 在 `.github/workflows/build.yml`：`build`（含 test）→ 上传测试报告与 jar；打 `v*` tag 时再发 Release。
+
 ## 发布
 
 CI 在 `.github/workflows/build.yml`：push/PR 出构建产物，打 `v*` tag 自动发 Release（附 `packshelf-<ver>.jar`）。

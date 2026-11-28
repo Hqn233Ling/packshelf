@@ -141,7 +141,9 @@ public final class GitHubUpdater {
         if (version == null) {
             return out;
         }
-        for (String part : version.split("[^0-9]+")) {
+        // 预发布/构建后缀（-rc1、+build7）不代表更新，先切掉再取数字段
+        String core = version.split("[-+]", 2)[0];
+        for (String part : core.split("[^0-9]+")) {
             if (!part.isEmpty()) {
                 try {
                     out.add(Integer.parseInt(part));

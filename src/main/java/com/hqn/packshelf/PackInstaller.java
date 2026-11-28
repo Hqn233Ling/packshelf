@@ -340,8 +340,17 @@ public final class PackInstaller {
 
     /** 包里出现这些注册表目录时，必须完整重启（`/reload` 不生效）。 */
     public RestartCheck detectRestart(Path packRoot) {
+        try {
+            return scanRegistries(packRoot, config.remote().restartRegistries());
+        } catch (IOException e) {
+            plugin.getLogger().warning("扫描注册表目录失败：" + e.getMessage());
+            return new RestartCheck(false, List.of());
+        }
+    }
+
+    /** 纯逻辑版本（可单测）：扫 data/<ns>/<注册表>，返回命中的注册表名。 */
+    static RestartCheck scanRegistries(Path packRoot, List<String> registries) throws IOException {
         List<String> hits = new ArrayList<>();
-        List<String> registries = config.remote().restartRegistries();
         Path dataDir = packRoot.resolve("data");
         if (!Files.isDirectory(dataDir)) {
             return new RestartCheck(false, List.of());
@@ -360,15 +369,13 @@ public final class PackInstaller {
                     }
                 }
             }
-        } catch (IOException e) {
-            plugin.getLogger().warning("扫描注册表目录失败：" + e.getMessage());
         }
         hits.sort(String::compareTo);
         return new RestartCheck(!hits.isEmpty(), List.copyOf(hits));
     }
 
     /** pack.mcmeta 的格式范围必须包含服务端格式。返回 null = 通过，否则是拒绝原因。 */
-    public String validatePackMeta(Path packRoot, int targetFormat) {
+    public static String validatePackMeta(Path packRoot, int targetFormat) {
         Path meta = packRoot.resolve("pack.mcmeta");
         if (!Files.isRegularFile(meta)) {
             return "没有 pack.mcmeta";

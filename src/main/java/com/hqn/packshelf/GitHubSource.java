@@ -227,7 +227,7 @@ public final class GitHubSource {
     }
 
     /** 解压（zipslip / 体积 / 条目三重校验），并剥掉 tar/zip 的顶层目录。 */
-    private int extractZip(Path work, Path zip, Path dest, PluginConfig.Remote cfg) throws IOException {
+    static int extractZip(Path work, Path zip, Path dest, PluginConfig.Remote cfg) throws IOException {
         Files.createDirectories(dest);
         int count = 0;
         long total = 0;
@@ -268,13 +268,13 @@ public final class GitHubSource {
     }
 
     /** GitHub 的 zip 顶层固定是 {@code repo-sha/}，统一剥掉。 */
-    private static String stripTopLevel(String name) {
+    static String stripTopLevel(String name) {
         int slash = name.indexOf('/');
         return slash < 0 ? "" : name.substring(slash + 1);
     }
 
     /** 找含 pack.mcmeta 的目录（深度 ≤3）；多个候选时报错要求 --path。 */
-    private Path locatePackRoot(Path root, String subPath) throws IOException {
+    static Path locatePackRoot(Path root, String subPath) throws IOException {
         if (subPath != null && !subPath.isBlank()) {
             Path candidate = root.resolve(subPath.trim()).normalize();
             if (!candidate.startsWith(root)) {
@@ -300,7 +300,7 @@ public final class GitHubSource {
         return found.get(0);
     }
 
-    private void collectPackRoots(Path root, Path dir, int depth, List<Path> found) {
+    private static void collectPackRoots(Path root, Path dir, int depth, List<Path> found) {
         if (depth > MAX_DEPTH || !Files.isDirectory(dir)) {
             return;
         }
