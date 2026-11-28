@@ -1,7 +1,7 @@
 # PackShelf 配置
 #
-# 本插件不内置数据包：所有数据包都通过 /packshelf pack fetch 从 GitHub 抓取，
-# 再由 /packshelf pack enable 第二步启用。所有改动世界的命令只接受控制台 / RCON。
+# 安装流程：pack fetch（抓取，不碰世界）→ pack enable（写入并启用）。
+# 改动世界的命令只接受控制台 / RCON。
 
 # 数据包安装到哪个存档的 datapacks 下。
 # auto = 第一个世界所在存档；也可以填某个世界名。

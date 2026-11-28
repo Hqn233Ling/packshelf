@@ -37,7 +37,7 @@ https://github.com/<owner>/<repo>          ← 只接受仓库根链接
   → codeload zip 下载（zipslip / 体积 50MB / 条目 5000 三重校验）
   → 按 pack.mcmeta 定位包根（深度 ≤3；多候选取 --path，否则报错列出候选）
   → 校验格式范围（min_format/max_format 或 pack_format vs remote.target-pack-format=121）
-  → 白名单重打包：只留 pack.mcmeta + data/**（丢弃 plugin/ doc/ tools/ .github/ 等）
+  → 白名单重打包：只留 pack.mcmeta + data/**（丢弃 doc/ tools/ .github/ 等）
   → 内容哈希 + 「需重启」判定 → state=pending
 ```
 
@@ -98,4 +98,4 @@ git tag v0.1.0 && git push origin v0.1.0
 
 ## 相关项目
 
-配套的数据包（hardtrauma 伤情系统）在另一个仓库，本仓库不含任何数据包内容。
+配套数据包 **hardtrauma**（伤情系统）在另一个仓库：[`Hqn233Ling/hardtrauma`](https://github.com/Hqn233Ling/hardtrauma)，本仓库不含任何数据包内容。

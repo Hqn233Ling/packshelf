@@ -8,8 +8,7 @@ import java.util.Locale;
 /**
  * 配置快照（启动时读一次）。
  *
- * <p>本插件不内置任何数据包：所有包都来自 GitHub 抓取（{@link GitHubSource}），
- * 因此这里只有「存档位置」「抓取策略」「自身更新」三块。
+ * <p>只有三块：「存档位置」「抓取策略」「自身更新」。
  */
 public record PluginConfig(String world, Remote remote, Update update) {
 
