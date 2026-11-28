@@ -37,6 +37,10 @@ public final class PackShelfPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        ConfigMigration.Result migration = ConfigMigration.migrate(getConfig());
+        for (String note : migration.notes()) {
+            getLogger().warning("[配置] " + note);
+        }
         settings = PluginConfig.load(getConfig());
         installer = new PackInstaller(this, settings);
         github = new GitHubSource(this);

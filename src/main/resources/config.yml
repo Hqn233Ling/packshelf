@@ -2,6 +2,9 @@
 #
 # 安装流程：pack fetch（抓取，不碰世界）→ pack enable（写入并启用）。
 # 改动世界的命令只接受控制台 / RCON。
+#
+# config-version 是配置结构版本，插件据此判断旧键迁移，不要删。
+config-version: 2
 
 # 数据包安装到哪个存档的 datapacks 下。
 # auto = 第一个世界所在存档；也可以填某个世界名。

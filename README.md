@@ -78,6 +78,7 @@ world/datapacks/<id>/         ← 实际生效的数据包
 | `remote.restart-registries` | 判定「需重启」的注册表目录名 |
 | `remote.token` | 私有仓库或高配额时需要；公开仓库留空 |
 | `update.*` | 插件自身更新（Releases），`mode: notify\|download\|swap` |
+| `config-version` | 配置结构版本（当前 `2`）。插件**不改写** config.yml（会丢注释），旧键/非法值只在启动日志里提示并临时忽略 |
 
 ## 测试
 
